@@ -99,6 +99,27 @@ body {
 
 body::-webkit-scrollbar { display: none; }
 
+/* Overscroll backdrop — keeps the rubber-band gutter in the theme colour.
+   On iPhone, pulling the page past its top or bottom slides the whole
+   document away and exposes whatever the browser paints behind it. In
+   in-app browsers (Instagram's, for one) that surface is white no matter
+   what colour the page is, so a dark page flashed white on every
+   pull-to-refresh and at the end of every scroll.
+   Fixed elements do NOT slide with the document — they stay pinned to
+   the screen (the dock does exactly this). So a fixed, full-screen sheet
+   in the theme colour sits over that gutter and covers it. z-index: -1
+   keeps it behind every piece of page content; it follows the theme
+   because it reads the same token as html/body. */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-background);
+  transition: background-color 0.3s ease;
+  pointer-events: none;
+}
+
 a { color: inherit; text-decoration: none; }
 a:hover { opacity: var(--site-text-hover-opacity); transition: opacity 0.2s ease; }
 
@@ -541,22 +562,36 @@ iframe.card__motion.is-shown { opacity: 1; }
 }
 
 .tech-icons__item {
+  --tech-icon-inset: var(--s-150);
+  position: relative;
   min-width: 0;            /* let grid columns shrink to fit, no overflow */
   aspect-ratio: 3 / 2;
-  padding: var(--s-150);
   background: var(--c-light-gray);
   border-radius: var(--site-border-radius);
   overflow: hidden;
 }
 
-/* Fill the chip's content box exactly; object-fit: contain then scales
-   each logo whole inside it — reliable regardless of source dimensions
-   or whether the chip height came from aspect-ratio. */
+/* The logo is pinned to the chip with absolute insets rather than
+   height: 100% inside a padded box. Safari/WebKit resolves that 100%
+   against the chip's FULL aspect-ratio height (padding included), so the
+   image box came out taller than the space left for it, started below
+   the top padding and ran off the bottom — logos sat low and were cut
+   off on iPhone. Insets against a positioned parent mean the same thing
+   in every engine; object-fit: contain then centres each logo whole. */
 .tech-icons__item img {
+  position: absolute;
+  inset: var(--tech-icon-inset);
   display: block;
-  width: 100%;
-  height: 100%;
+  width: calc(100% - 2 * var(--tech-icon-inset));
+  height: calc(100% - 2 * var(--tech-icon-inset));
+  max-width: none;
   object-fit: contain;
+}
+
+/* Phones: the chips are only ~100px wide, so the desktop margin would
+   leave the logos tiny. Tighter margin keeps them legible. */
+@media (max-width: 600px) {
+  .tech-icons__item { --tech-icon-inset: 0.75rem; }
 }
 
 /* GLB model + in-game screenshot, stacked tight. Each stack spans half

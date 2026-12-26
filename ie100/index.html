@@ -78,7 +78,8 @@
       /* ── Light mode — Apple palette (the lifted dark grey would be invisible on
          white). Soft #f5f5f7 field, #1d1d1f text, #6e6e73 secondary; panels lifted
          by a hairline + soft shadow instead of the dark hairline ring. ── */
-      html.theme-light body { background: #f5f5f7; }
+      html.theme-light body,
+      html.theme-light::before { background: #f5f5f7; } /* ::before = overscroll backdrop (styles.css) */
       html.theme-light .page--ie100 {
         --c-text: #1d1d1f;
         --c-text-muted: #6e6e73;
